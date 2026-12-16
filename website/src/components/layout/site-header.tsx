@@ -112,7 +112,7 @@ export function SiteHeader() {
           <div className="brand-group">
             <Link className="brand" href="/" aria-label={`${company.name} home`}>
               <Image
-                src={withBasePath("/images/brand/meb-geotech-logo.jpeg")}
+                src={withBasePath("/images/brand/meb-geotech-logo-dark.png")}
                 alt={company.name}
                 width={220}
                 height={56}

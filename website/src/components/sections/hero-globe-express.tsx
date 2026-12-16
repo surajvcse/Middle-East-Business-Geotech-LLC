@@ -165,8 +165,8 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
         paginationHeight +
         gapScrollToPagination +
         scrollCueHeight;
-      const freeSpace = Math.max(0, height - totalBlockHeight);
-      const startY = Math.max(32, Math.round(freeSpace * 0.52));
+      const freeSpace = Math.max(0, height - totalBlockHeight - 64);
+      const startY = Math.max(76, Math.round(64 + freeSpace * 0.5));
 
       detailsTop = Math.round(startY);
       offsetTop = Math.round(detailsTop + mobileDetailsHeight + detailsGapToCard);
@@ -175,12 +175,12 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
       // Fixed reference height for editorial block ensures detailsTop never shifts or jumps between slides:
       const desktopDetailsRefHeight = isCompactHeight ? 280 : 320;
       detailsTop = Math.max(
-        20,
-        Math.round(height * 0.5 - desktopDetailsRefHeight * 0.5 - (isCompactHeight ? 24 : 30))
+        118,
+        Math.round(height * 0.5 - desktopDetailsRefHeight * 0.5 + 16)
       );
       offsetTop = Math.max(
-        16,
-        Math.round(height * 0.5 - cardHeight * 0.5 - (isCompactHeight ? 25 : 30))
+        118,
+        Math.round(height * 0.5 - cardHeight * 0.5 + 16)
       );
       paginationTop = offsetTop + cardHeight + (isCompactHeight ? 14 : 20);
     }
