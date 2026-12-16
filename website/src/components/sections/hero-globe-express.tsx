@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import gsap from "gsap";
 
 import type { company } from "@/content/company";
@@ -42,11 +42,12 @@ const getReducedMotionSnapshot = () => {
 };
 
 export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
-  const activeDisplayIndex = 0;
+  const [activeDisplayIndex, setActiveDisplayIndex] = useState(0);
 
   const heroRef = useRef<HTMLElement>(null);
   const detailsEvenRef = useRef<HTMLDivElement>(null);
   const detailsOddRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardContentRefs = useRef<(HTMLDivElement | null)[]>([]);
   const paginationRef = useRef<HTMLDivElement>(null);
@@ -94,15 +95,6 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
         pill.style.display = "none";
       }
     });
-    const circleLink = container.querySelector<HTMLAnchorElement>(".hero-gx__btn-circle");
-    if (circleLink) {
-      circleLink.href = `/projects/${project.slug}`;
-      circleLink.setAttribute("aria-label", `View details of ${project.title}`);
-    }
-    const pillLink = container.querySelector<HTMLAnchorElement>(".hero-gx__btn-pill");
-    if (pillLink) {
-      pillLink.href = `/projects/${project.slug}`;
-    }
   }, []);
 
   // Compute exact layout metrics
@@ -118,6 +110,7 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
         offsetTop: 240,
         detailsLeft: 48,
         detailsTop: 210,
+        actionsTop: 508,
         contentHeight: 144,
         paginationTop: 550,
         isMobile: false,
@@ -131,7 +124,7 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
     const isNarrow = width < 1180;
 
     const cardWidth = isMobile ? 140 : isCompactHeight || isNarrow ? 170 : 205;
-    const cardHeight = isMobile ? 190 : isCompactHeight || isNarrow ? 240 : 290;
+    const cardHeight = isMobile ? (isCompactHeight ? 168 : 186) : isCompactHeight || isNarrow ? 240 : 290;
     const gap = isMobile ? 12 : isCompactHeight || isNarrow ? 14 : 18;
     const contentHeight = isMobile ? 86 : isCompactHeight || isNarrow ? 128 : 144;
 
@@ -150,12 +143,13 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
     let paginationTop: number;
 
     if (isMobile) {
-      const scrollCueHeight = 32;
-      const gapScrollToPagination = 12;
+      const scrollCueHeight = 30;
+      const gapScrollToPagination = 10;
       const paginationHeight = 38;
-      const cardGapToPagination = 12;
-      const detailsGapToCard = 14;
-      const mobileDetailsHeight = 168;
+      const cardGapToPagination = 14;
+      const detailsGapToCard = 18;
+      const mobileDetailsHeight = 222;
+      const mobileTopOffset = 134;
 
       const totalBlockHeight =
         mobileDetailsHeight +
@@ -165,25 +159,27 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
         paginationHeight +
         gapScrollToPagination +
         scrollCueHeight;
-      const freeSpace = Math.max(0, height - totalBlockHeight - 64);
-      const startY = Math.max(76, Math.round(64 + freeSpace * 0.5));
+      const freeSpace = Math.max(0, height - totalBlockHeight - mobileTopOffset);
+      const startY = Math.max(mobileTopOffset + 4, Math.round(mobileTopOffset + freeSpace * 0.2));
 
       detailsTop = Math.round(startY);
       offsetTop = Math.round(detailsTop + mobileDetailsHeight + detailsGapToCard);
       paginationTop = Math.round(offsetTop + cardHeight + cardGapToPagination);
     } else {
       // Fixed reference height for editorial block ensures detailsTop never shifts or jumps between slides:
-      const desktopDetailsRefHeight = isCompactHeight ? 280 : 320;
+      const desktopDetailsRefHeight = isCompactHeight ? 260 : 300;
       detailsTop = Math.max(
-        118,
-        Math.round(height * 0.5 - desktopDetailsRefHeight * 0.5 + 16)
+        255,
+        Math.round(height * 0.5 - desktopDetailsRefHeight * 0.5 + 52)
       );
       offsetTop = Math.max(
-        118,
+        130,
         Math.round(height * 0.5 - cardHeight * 0.5 + 16)
       );
       paginationTop = offsetTop + cardHeight + (isCompactHeight ? 14 : 20);
     }
+
+    const actionsTop = isMobile ? detailsTop + 178 : detailsTop + 298;
 
     return {
       width,
@@ -195,6 +191,7 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
       offsetTop,
       detailsLeft: padLeft,
       detailsTop,
+      actionsTop,
       contentHeight,
       paginationTop,
       isMobile,
@@ -223,6 +220,7 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
 
       const [active, ...rest] = order;
       const prv = forward ? rest[rest.length - 1] : order[1];
+      setActiveDisplayIndex(active);
 
       // 1. Swap and animate details containers
       detailsEvenFlagRef.current = !detailsEvenFlagRef.current;
@@ -247,7 +245,6 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
         const title = detailsActive.querySelector(".hero-gx__title");
         const desc = detailsActive.querySelector(".hero-gx__description");
         const pills = detailsActive.querySelectorAll(".hero-gx__tech-pill");
-        const actions = detailsActive.querySelector(".hero-gx__actions");
 
         gsap.fromTo(
           eyebrow,
@@ -279,11 +276,6 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
             }
           );
         }
-        gsap.fromTo(
-          actions,
-          { y: 16, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.45, delay: 0.38, ease: "power2.out" }
-        );
       }
 
       if (detailsInactive) {
@@ -449,7 +441,7 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
 
   // Initial layout mount and resize listener
   useEffect(() => {
-    const { width, height, cardWidth, cardHeight, gap, offsetLeft, offsetTop, detailsLeft, detailsTop, contentHeight, paginationTop, isMobile } =
+    const { width, height, cardWidth, cardHeight, gap, offsetLeft, offsetTop, detailsLeft, detailsTop, actionsTop, contentHeight, paginationTop, isMobile } =
       getLayoutMetrics();
     const order = orderRef.current;
     const [active, ...rest] = order;
@@ -524,6 +516,14 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
         opacity: 0,
         zIndex: 24,
         pointerEvents: "none",
+      });
+    }
+    if (actionsRef.current) {
+      gsap.set(actionsRef.current, {
+        left: detailsLeft,
+        top: actionsTop,
+        opacity: 1,
+        zIndex: 28,
       });
     }
 
@@ -618,6 +618,7 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
 
       if (detailsEvenRef.current) gsap.set(detailsEvenRef.current, { left: m.detailsLeft, top: m.detailsTop });
       if (detailsOddRef.current) gsap.set(detailsOddRef.current, { left: m.detailsLeft, top: m.detailsTop });
+      if (actionsRef.current) gsap.set(actionsRef.current, { left: m.detailsLeft, top: m.actionsTop });
       if (paginationRef.current) {
         gsap.set(paginationRef.current, {
           left: m.offsetLeft,
@@ -685,7 +686,8 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
     step(true);
   };
 
-  const currentProject = projects[activeDisplayIndex] || projects[0];
+  const initialProject = projects[0];
+  const activeProject = projects[activeDisplayIndex] || projects[0];
 
   return (
     <section
@@ -761,24 +763,35 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
       {/* 3. CINEMATIC BACKGROUND VIGNETTE (z-index: 21, between active card and text) */}
       <div className="hero-gx__vignette" aria-hidden="true" />
 
+      {/* 3B. PERSISTENT COMPANY IDENTITY LOCKUP (z-index: 25) */}
+      <div className="hero-gx__company-brand">
+        <p className="hero-gx__company-kicker">
+          Specialist Geotechnical<span className="hero-gx__kicker-ext"> Contractor · Sultanate of</span>{" "}
+          <span className="hero-gx__kicker-dot" aria-hidden="true">· </span>Oman
+        </p>
+        <p className="hero-gx__company-name">
+          Middle East Business Geotech LLC
+        </p>
+      </div>
+
       {/* 4. TWO ALTERNATING EDITORIAL DETAIL CONTAINERS (z-index: 25) */}
       <div ref={detailsEvenRef} id="details-even" className="hero-gx__details">
         <div className="hero-gx__eyebrow-row">
-          <span className="hero-gx__eyebrow-dash" aria-hidden="true">—</span>
+          <span className="hero-gx__project-badge">Featured Project</span>
           <span className="hero-gx__eyebrow-text">
-            {currentProject.location.toUpperCase()} · {(currentProject.quickStat || currentProject.scope).toUpperCase()}
+            {initialProject.location.toUpperCase()} · {(initialProject.quickStat || initialProject.scope).toUpperCase()}
           </span>
         </div>
 
         <div className="hero-gx__title-wrapper">
           <h1 className="hero-gx__title">
-            {currentProject.shortTitle || currentProject.title}
+            {initialProject.shortTitle || initialProject.title}
           </h1>
         </div>
 
         <div className="hero-gx__desc-wrapper">
           <p className="hero-gx__description">
-            {currentProject.challenge || currentProject.scope}
+            {initialProject.challenge || initialProject.scope}
           </p>
         </div>
 
@@ -786,63 +799,26 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
           <span className="hero-gx__tech-pill" />
           <span className="hero-gx__tech-pill" />
           <span className="hero-gx__tech-pill" />
-        </div>
-
-        <div className="hero-gx__actions">
-          <Link href="/contact" className="hero-gx__btn-ghost">
-            <span>Request Consultation</span>
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3.333 8h9.334M8.667 4l4 4-4 4" />
-            </svg>
-          </Link>
-
-          <Link
-            href={`/projects/${currentProject.slug}`}
-            className="hero-gx__btn-circle"
-            aria-label={`View details of ${currentProject.title}`}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </Link>
-
-          <Link href={`/projects/${currentProject.slug}`} className="hero-gx__btn-pill">
-            <span>View Project Record</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </Link>
         </div>
       </div>
 
       <div ref={detailsOddRef} id="details-odd" className="hero-gx__details" style={{ opacity: 0 }}>
         <div className="hero-gx__eyebrow-row">
-          <span className="hero-gx__eyebrow-dash" aria-hidden="true">—</span>
+          <span className="hero-gx__project-badge">Featured Project</span>
           <span className="hero-gx__eyebrow-text">
-            {currentProject.location.toUpperCase()} · {(currentProject.quickStat || currentProject.scope).toUpperCase()}
+            {initialProject.location.toUpperCase()} · {(initialProject.quickStat || initialProject.scope).toUpperCase()}
           </span>
         </div>
 
         <div className="hero-gx__title-wrapper">
           <h1 className="hero-gx__title">
-            {currentProject.shortTitle || currentProject.title}
+            {initialProject.shortTitle || initialProject.title}
           </h1>
         </div>
 
         <div className="hero-gx__desc-wrapper">
           <p className="hero-gx__description">
-            {currentProject.challenge || currentProject.scope}
+            {initialProject.challenge || initialProject.scope}
           </p>
         </div>
 
@@ -851,43 +827,44 @@ export function HeroGlobeExpress({ projects, company }: HeroGlobeExpressProps) {
           <span className="hero-gx__tech-pill" />
           <span className="hero-gx__tech-pill" />
         </div>
+      </div>
 
-        <div className="hero-gx__actions">
-          <Link href="/contact" className="hero-gx__btn-ghost">
-            <span>Request Consultation</span>
-            <svg
-              width="13"
-              height="13"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3.333 8h9.334M8.667 4l4 4-4 4" />
-            </svg>
-          </Link>
-
-          <Link
-            href={`/projects/${currentProject.slug}`}
-            className="hero-gx__btn-circle"
-            aria-label={`View details of ${currentProject.title}`}
+      {/* 4B. PERSISTENT CONSTANT CTA BUTTONS (z-index: 28, never re-animated on slide change) */}
+      <div ref={actionsRef} className="hero-gx__actions hero-gx__actions--persistent">
+        <Link href="/contact" className="hero-gx__btn-ghost">
+          <span>Request Consultation</span>
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </Link>
+            <path d="M3.333 8h9.334M8.667 4l4 4-4 4" />
+          </svg>
+        </Link>
 
-          <Link href={`/projects/${currentProject.slug}`} className="hero-gx__btn-pill">
-            <span>View Project Record</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </Link>
-        </div>
+        <Link
+          href={`/projects/${activeProject.slug}`}
+          className="hero-gx__btn-circle"
+          aria-label={`View details of ${activeProject.title}`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </Link>
+
+        <Link href={`/projects/${activeProject.slug}`} className="hero-gx__btn-pill">
+          <span>View Project Record</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </Link>
       </div>
 
       {/* 5. SLIDER CONTROLS & TIMED PROGRESS (DIRECTLY UNDER PREVIEW CARDS) */}

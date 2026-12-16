@@ -66,7 +66,7 @@ export default function RootLayout({
   const orgJsonLd = getOrganizationJsonLd();
 
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         <script
           type="application/ld+json"
