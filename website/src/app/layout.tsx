@@ -10,7 +10,7 @@ import { getOrganizationJsonLd } from "@/lib/structured-data";
 
 import "./globals.css"; // v2.1
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://mebgeo.com";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://mebgeotech.com";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -66,7 +66,7 @@ export default function RootLayout({
   const orgJsonLd = getOrganizationJsonLd();
 
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         <script
           type="application/ld+json"
